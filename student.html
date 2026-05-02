@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institution Portal | Student</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/student.css">
+    <style>
+        .profile-item {
+            background: #F8FAFC;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            height: 100%;
+        }
+
+        .profile-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-value {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        @media print {
+
+            .sidebar,
+            .top-header,
+            .print-hide {
+                display: none !important;
+            }
+
+            .dashboard-container {
+                display: flex;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 0;
+                width: 100%;
+                display: block;
+            }
+
+            body {
+                background: white;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+                padding: 0;
+            }
+
+            .content-wrapper {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-container p-0">
+
+        <!-- Sidebar - Desktop (xl and up) -->
+        <aside class="sidebar d-none d-xl-flex print-hide">
+            <div class="sidebar-header">
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--primary-blue);">Zain<span
+                        style="color: var(--primary-green);">Quran</span></h3>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="showSection('dashboardSection', this); loadDashboardData();">
+                    Dashboard
+                </button>
+                <button class="nav-item" onclick="showSection('resultsSection', this); loadResultsData();">
+                    Results
+                </button>
+                <button class="nav-item" onclick="showSection('profileUpdateSection', this); loadProfileUpdateData();">
+                    Profile Update
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="nav-item m-0" style="color: #EF4444;" onclick="logout()">
+                    Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Offcanvas Sidebar - Mobile/Tablet (below xl) -->
+        <div class="offcanvas offcanvas-start print-hide" tabindex="-1" id="mobileSidebar"
+            aria-labelledby="mobileSidebarLabel">
+            <div class="offcanvas-header sidebar-header border-bottom">
+                <h3 class="offcanvas-title" id="mobileSidebarLabel"
+                    style="font-size: 1.25rem; font-weight: 800; color: var(--primary-blue);">Zain<span
+                        style="color: var(--primary-green);">Quran</span></h3>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
+                    aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body p-0 d-flex flex-column">
+                <nav class="sidebar-nav p-3 flex-grow-1">
+                    <button class="nav-item mb-2" data-bs-dismiss="offcanvas"
+                        onclick="showSection('dashboardSection', this); loadDashboardData();">
+                        Dashboard
+                    </button>
+                    <button class="nav-item mb-2" data-bs-dismiss="offcanvas"
+                        onclick="showSection('resultsSection', this); loadResultsData();">
+                        Results
+                    </button>
+                    <button class="nav-item mb-2" data-bs-dismiss="offcanvas"
+                        onclick="showSection('profileUpdateSection', this); loadProfileUpdateData();">
+                        Profile Update
+                    </button>
+                </nav>
+                <div class="sidebar-footer p-3 border-top mt-auto">
+                    <button class="nav-item m-0" style="color: #EF4444;" onclick="logout()">
+                        Log Out
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="top-header print-hide bg-white shadow-sm sticky-top px-3 px-md-4">
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Mobile Menu Toggle -->
+                    <button class="btn d-xl-none p-1" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#mobileSidebar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="header-search">
+                        <span id="welcomeGreeting" class="fw-bold d-none d-sm-inline">Student Portal</span>
+                    </div>
+                </div>
+                <div class="user-profile d-flex align-items-center gap-2">
+                    <span id="headerStudentName" class="d-none d-sm-inline">Student</span>
+                    <div class="avatar bg-primary text-white" id="avatarLet">S</div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+
+                <!-- Dashboard Section -->
+                <section id="dashboardSection" class="section active">
+                    <div class="section-header print-hide">
+                        <h2>My Dashboard</h2>
+                        <p>View your enrolled information.</p>
+                    </div>
+
+                    <div class="card" style="max-width: 100%;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;"
+                            class="print-hide">
+                            <h3 style="font-size: 1.25rem;">Student Profile</h3>
+                            <button class="btn btn-yellow"
+                                onclick="showSection('resultsSection', document.querySelectorAll('.sidebar-nav .nav-item')[1]); loadResultsData();">View
+                                Yearly Grade Card</button>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Student Name</div>
+                                    <div class="profile-value" id="dispName">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Class Enrolled</div>
+                                    <div class="profile-value" id="dispClass">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Section</div>
+                                    <div class="profile-value" id="dispSection">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Register Number</div>
+                                    <div class="profile-value" id="dispSession">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Gender</div>
+                                    <div class="profile-value" id="dispGender">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Date of Birth</div>
+                                    <div class="profile-value" id="dispDob">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Student Email</div>
+                                    <div class="profile-value" id="dispEmail">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Mobile Subscribed</div>
+                                    <div class="profile-value" id="dispMobile">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="profile-item shadow-sm">
+                                    <div class="profile-label">Guardian Name</div>
+                                    <div class="profile-value" id="dispGuardian">N/A</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Results Section -->
+                <section id="resultsSection" class="section">
+                    <div class="section-header"
+                        style="display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div class="print-hide">
+                            <h2>Yearly Grade Card</h2>
+                            <p>Official academic record mapping.</p>
+                        </div>
+                        <div style="display: flex; gap: 1rem; align-items: center;" class="print-hide">
+                        </div>
+                        <button class="btn btn-primary print-hide" onclick="window.print()">Download Result
+                            Card</button>
+                    </div>
+
+                    <div class="grade-card" id="gradeCardContainer" style="display: none;">
+                        <div class="grade-card-header">
+                            <h1 style="margin-bottom: 0;">ZAIN QURAN ACADEMY</h1>
+                            <h2
+                                style="font-size: 1.1rem; color: var(--text-muted); margin-top: 0.25rem; font-weight: 600;">
+                                Academic Grade Report</h2>
+                        </div>
+
+                        <div class="row g-4">
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="info-box shadow-sm">
+                                    <div class="info-label">Student Name</div>
+                                    <div class="info-value text-break" id="resName">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="info-box shadow-sm">
+                                    <div class="info-label">Place</div>
+                                    <div class="info-value" id="resPlace">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="info-box shadow-sm">
+                                    <div class="info-label">Register Number</div>
+                                    <div class="info-value" id="resRegNo">N/A</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-6 col-lg-3">
+                                <div class="info-box shadow-sm">
+                                    <div class="info-label">Campus Name</div>
+                                    <div class="info-value" id="resCampus">N/A</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-summary">
+                            <div class="summary-box status-box">
+                                <div class="summary-label">Final Status</div>
+                                <div class="summary-value" id="resStatus">--</div>
+                            </div>
+                            <div class="summary-box grade-box">
+                                <div class="summary-label"> Grade</div>
+                                <div class="summary-value" id="resGrade">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="noResults" class="print-hide"
+                        style="display: none; text-align: center; padding: 2rem; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: 8px; margin-top: 1rem;">
+                        <span style="font-size: 2rem;">📭</span>
+                        <p style="margin-top: 1rem;">No result published.</p>
+                    </div>
+                </section>
+
+                <!-- Profile Update Section -->
+                <section id="profileUpdateSection" class="section print-hide">
+                    <div class="section-header">
+                        <h2>Profile Update</h2>
+                        <p>Manage your Email and Contact.</p>
+                    </div>
+
+                    <div class="card" style="max-width: 500px;">
+                        <div class="form-group">
+                            <label>Full Name (Read-Only)</label>
+                            <input type="text" id="updName" disabled
+                                style="background:#f1f5f9; color:#94a3b8; cursor:not-allowed;">
+                        </div>
+                        <div class="form-group">
+                            <label>Register Number (Read-Only)</label>
+                            <input type="text" id="updSession" disabled
+                                style="background:#f1f5f9; color:#94a3b8; cursor:not-allowed;">
+                        </div>
+
+                        <hr style="border: 0; height: 1px; background: var(--border-color); margin: 2rem 0;">
+
+                        <div class="form-group">
+                            <label for="updEmail">Update Student Email</label>
+                            <input type="email" id="updEmail">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="updMobile">Update Mobile Number</label>
+                            <input type="text" id="updMobile">
+                        </div>
+                        <button class="btn btn-success btn-block" onclick="updateStudentProfile()">Save Changes</button>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+    <!-- Supabase SDK & Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/student.js"></script>
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

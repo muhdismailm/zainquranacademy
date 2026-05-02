@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institution Portal | Admin</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-container p-0">
+
+        <!-- Sidebar - Desktop (xl and up) -->
+        <aside class="sidebar d-none d-xl-flex print-hide">
+            <div class="sidebar-header">
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--primary-blue);">Zain<span style="color: var(--primary-green);">Quran</span></h3>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="showSection('overviewSection', this); loadStudents();">
+                    Dashboard
+                </button>
+                <button class="nav-item"
+                    onclick="showSection('studentProfilesSection', this); loadStudentProfilesList();">
+                    Student Profiles
+                </button>
+                <button class="nav-item" onclick="showSection('uploadMarks', this); loadStudentDropdownByBatch();">
+                    Upload Marks
+                </button>
+                <button class="nav-item" onclick="showSection('downloadSection', this); resetDownloadSection();">
+                    Download Results
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="nav-item m-0" style="color: #EF4444;" onclick="logout()">
+                    Log Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Offcanvas Sidebar - Mobile/Tablet (below xl) -->
+        <div class="offcanvas offcanvas-start print-hide" tabindex="-1" id="mobileSidebar"
+            aria-labelledby="mobileSidebarLabel">
+            <div class="offcanvas-header sidebar-header border-bottom">
+                <h3 class="offcanvas-title" id="mobileSidebarLabel" style="font-size: 1.25rem; font-weight: 800; color: var(--primary-blue);">Zain<span style="color: var(--primary-green);">Quran</span></h3>
+                <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas"
+                    aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body p-0">
+                <nav class="sidebar-nav p-3">
+                    <button class="nav-item mb-2" data-bs-dismiss="offcanvas"
+                        onclick="showSection('overviewSection', this); loadStudents();">
+                        Dashboard
+                    </button>
+                    <button class="nav-item mb-2" data-bs-dismiss="offcanvas"
+                        onclick="showSection('studentProfilesSection', this); loadStudentProfilesList();">
+                        Student Profiles
+                    </button>
+                    <button class="nav-item mb-2" data-bs-dismiss="offcanvas"
+                        onclick="showSection('uploadMarks', this); loadStudentDropdownByBatch();">
+                        Upload Marks
+                    </button>
+                    <button class="nav-item mb-2" data-bs-dismiss="offcanvas"
+                        onclick="showSection('downloadSection', this); resetDownloadSection();">
+                        Download Results
+                    </button>
+                </nav>
+                <div class="sidebar-footer p-3 border-top mt-auto">
+                    <button class="nav-item m-0" style="color: #EF4444;" onclick="logout()">
+                        Log Out
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="top-header print-hide bg-white shadow-sm sticky-top px-3 px-md-4">
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Mobile Menu Toggle -->
+                    <button class="btn d-xl-none p-1" type="button" data-bs-toggle="offcanvas"
+                        data-bs-target="#mobileSidebar">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="user-profile d-flex align-items-center gap-2">
+                    <span id="adminName" class="d-none d-sm-inline">Administrator</span>
+                    <div class="avatar bg-primary text-white">A</div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+
+                <!-- Overview -->
+                <section id="overviewSection" class="section active">
+                    <div style="margin-bottom: 1.5rem;">
+                        <h2 style="font-size: 2rem; font-weight: 700; color: #111;">Student Management</h2>
+                    </div>
+
+                    <div class="filters-container">
+                        <div class="filter-row" style="justify-content: space-between;">
+                            <div class="top-search">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input type="text" id="dashboardSearch" placeholder="Search by name or reg number">
+                            </div>
+
+                            <div style="display: flex; gap: 1rem;">
+                                <button class="btn btn-light" id="downloadReportBtn"
+                                    onclick="openDownloadModal()">Download Report</button>
+                                <button class="btn btn-yellow" onclick="openAddStudentModal()">+ Add Student</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-responsive" style="border: 1px solid var(--border-color); border-radius: 8px;">
+                        <table class="table mb-0" style="min-width: 1200px;">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>S.No.</th>
+                                    <th>Student Name</th>
+                                    <th>Register Number</th>
+                                    <th>Gender</th>
+                                    <th>DOB</th>
+                                    <th>Class</th>
+                                    <th>Section</th>
+                                    <th>Guardian Name</th>
+                                    <th>Student Email</th>
+                                    <th>Guardian Mobile No</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Student Profiles (Academic View) -->
+                <section id="studentProfilesSection" class="section">
+                    <!-- List Pane -->
+                    <div id="profilesListPane">
+                        <div class="section-header">
+                            <h2>Academic Profiles</h2>
+                            <p>Select a student to edit class assignments and academic marks.</p>
+                        </div>
+
+                        <div class="top-search" style="margin-bottom: 1.5rem; width: 100%; max-width: 400px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <input type="text" id="academicSearch" placeholder="Search student name or batch...">
+                        </div>
+                        <div class="card w-100 shadow-sm">
+                            <div class="table-responsive"
+                                style="border: 1px solid var(--border-color); border-radius: 8px;">
+                                <table class="table mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>S.No.</th>
+                                            <th>Student Name</th>
+                                            <th>Class</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="profilesListBody">
+                                        <!-- Dynamic -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details Pane -->
+                    <div id="profileDetailPane" style="display: none;">
+                        <button class="btn btn-light" style="margin-bottom: 1.5rem;" onclick="goBackToProfiles()">← Back
+                            to Profiles</button>
+                        <div class="section-header">
+                            <h2>Managing: <span id="managedStudentName" style="color: var(--primary-blue);"></span></h2>
+                            <p>Edit student's class explicitly and modify existing academic records.</p>
+                        </div>
+
+                        <div class="card w-100 shadow-sm">
+                            <!-- Read-only profile details injected here -->
+                            <div id="academicProfileDetails" class="row g-3 bg-light p-3 border rounded mb-4 mx-0">
+                                <!-- Populated dynamically by admin.js -->
+                            </div>
+
+
+
+                            <hr style="border: 0; height: 1px; background: var(--border-color); margin: 2rem 0;">
+
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                <h3 style="font-size: 1.125rem;">Student Final Mark</h3>
+                            </div>
+
+                            <div id="academicMarksContainer">
+                                <!-- Dynamic rows injected here -->
+                            </div>
+
+                            <button class="btn btn-success btn-block" style="margin-top: 2rem;"
+                                onclick="saveAcademicProfile()">Save Academic Details</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Upload Marks -->
+                <section id="uploadMarks" class="section">
+                    <div class="section-header">
+                        <h2>Upload Marks</h2>
+                        <p>Assign grades to students for their corresponding subjects.</p>
+                    </div>
+
+                    <div class="card" style="max-width: 100%;">
+                        <div class="form-group" style="max-width: 400px;">
+                            <label for="markBatchSelect">Select Batch first</label>
+                            <select id="markBatchSelect"
+                                style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: 'Inter'; background: white;"
+                                onchange="loadStudentDropdownByBatch()">
+                                <option value="">-- Choose a Batch --</option>
+                                <option value="Batch 1">Batch 1</option>
+                                <option value="Batch 2">Batch 2</option>
+                                <option value="Batch 3">Batch 3</option>
+                                <option value="Batch 4">Batch 4</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="max-width: 400px;">
+                            <label for="studentSelect">Select Student in Batch</label>
+                            <select id="studentSelect"
+                                style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: 'Inter'; background: white;">
+                                <option value="">-- Select a Batch First --</option>
+                            </select>
+                        </div>
+
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; margin-top: 2rem;">
+                            <h3 style="font-size: 1.125rem;">Final Result Entry</h3>
+                        </div>
+
+                        <div id="subjectsContainer">
+                            <!-- Dynamic rows injected here -->
+                        </div>
+
+                        <div class="action-buttons-row">
+                            <button class="btn btn-success" style="flex: 2;" onclick="uploadMarks()">Submit All
+                                Records</button>
+                            <button class="btn" style="flex: 1; background: #EF4444; color: white;"
+                                onclick="clearAllMarks()">Clear All Records</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Download Results Section -->
+                <section id="downloadSection" class="section">
+                    <div class="section-header print-hide">
+                        <h2>Download Batch Results</h2>
+                        <p>Generate consolidated reports for entire student batches.</p>
+                    </div>
+
+                    <div class="card print-hide" style="margin-bottom: 2rem;">
+                        <div class="form-group" style="max-width: 400px; margin-bottom: 0;">
+                            <label>Select Batch to Report</label>
+                            <select id="downloadBatchSelect" onchange="loadBatchDownloadData()"
+                                style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; font-family: 'Inter';">
+                                <option value="">-- Choose Batch --</option>
+                                <option value="Batch 1">Batch 1</option>
+                                <option value="Batch 2">Batch 2</option>
+                                <option value="Batch 3">Batch 3</option>
+                                <option value="Batch 4">Batch 4</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="batchReportContainer" class="card" style="display: none; max-width: 100%;">
+                        <div class="grade-card-header"
+                            style="text-align: center; border-bottom: 2px solid var(--primary-blue); padding-bottom: 1.5rem; margin-bottom: 2rem;">
+                            <h1
+                                style="color: var(--primary-blue); text-transform: uppercase; font-size: 2.5rem; margin-bottom: 0.5rem;">
+                                Zain Quran Academy</h1>
+                            <h2 style="font-size: 1.5rem; color: var(--text-main); margin-bottom: 0.5rem;">Academic
+                                Batch Report</h2>
+                            <p id="reportBatchLabel"
+                                style="color: var(--text-muted); font-size: 1.125rem; font-weight: 700; text-transform: uppercase;">
+                            </p>
+                        </div>
+
+                        <div class="table-responsive mb-4"
+                            style="border: 1px solid var(--border-color); border-radius: 8px;">
+                            <table class="table table-bordered mb-0" id="batchPreviewTable">
+                                <thead style="background: #475569; color: white;">
+                                    <tr>
+                                        <th class="p-3 text-start">Register Number</th>
+                                        <th class="p-3 text-start">Name</th>
+                                        <th class="p-3 text-center">Marks</th>
+                                        <th class="p-3 text-center">Grade</th>
+                                        <th class="p-3 text-center">Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="batchPreviewTableBody">
+                                    <!-- Results injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="print-hide" style="margin-top: 2.5rem; text-align: right;">
+                            <button class="btn btn-primary" onclick="window.print()">
+                                Download Batch Report (PDF)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="downloadNoResults" class="card" style="display: none; text-align: center; padding: 3rem;">
+                        <span style="font-size: 3rem;">📊</span>
+                        <p style="margin-top: 1rem; color: var(--text-muted); font-size: 1.125rem;">No results found for
+                            this batch.</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div class="modal-overlay" id="addStudentModalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Student</h3>
+                <button class="close-btn" onclick="closeAddStudentModal()">&times;</button>
+            </div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-group mb-0">
+                        <label for="sname">Full Name</label>
+                        <input type="text" id="sname" placeholder="John Doe">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group mb-0">
+                        <label for="semail">Student Email</label>
+                        <input type="email" id="semail" placeholder="student@edu.com">
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group mb-0">
+                        <label for="ssession">Register Number (Login ID)</label>
+                        <input type="text" id="ssession" placeholder="e.g. REG12345">
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group mb-0">
+                        <label for="sgender">Gender</label>
+                        <select id="sgender" class="form-select" style="padding: 0.75rem 1rem;">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group mb-0">
+                        <label for="sdob">DOB</label>
+                        <input type="date" id="sdob" class="form-control" style="padding: 0.75rem 1rem;">
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-group mb-0">
+                        <label for="sbatch">Batch</label>
+                        <select id="sbatch" class="form-select" style="padding: 0.75rem 1rem;">
+                            <option value="Batch 1">Batch 1</option>
+                            <option value="Batch 2">Batch 2</option>
+                            <option value="Batch 3">Batch 3</option>
+                            <option value="Batch 4">Batch 4</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="form-group mb-0">
+                        <label for="ssection">Section</label>
+                        <input type="text" id="ssection" placeholder="A">
+                    </div>
+                </div>
+                <div class="col-12 col-md-8">
+                    <div class="form-group mb-0">
+                        <label for="sguardian">Guardian Name</label>
+                        <input type="text" id="sguardian" placeholder="KL Kumar">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="smobile">Guardian Mobile No</label>
+                        <input type="text" id="smobile" placeholder="+1 234 567 8900">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="splace">Place</label>
+                        <input type="text" id="splace" placeholder="e.g. City Name">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="scampus">Campus Name</label>
+                        <input type="text" id="scampus" placeholder="Main Campus">
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-block" style="margin-top: 1rem;" onclick="addStudent()">Register a
+                Student</button>
+        </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal-overlay" id="editModalOverlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Student Profile</h3>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <input type="hidden" id="editOriginalName">
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="form-group mb-0">
+                        <label for="editName">Full Name</label>
+                        <input type="text" id="editName">
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group mb-0">
+                        <label for="editEmail">Student Email</label>
+                        <input type="email" id="editEmail">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="editSession">Register Number</label>
+                        <input type="text" id="editSession">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="editGender">Gender</label>
+                        <select id="editGender" class="form-select" style="padding: 0.75rem 1rem;">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="editDob">DOB</label>
+                        <input type="date" id="editDob" class="form-control" style="padding: 0.75rem 1rem;">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="editBatch">Batch</label>
+                        <select id="editBatch" class="form-select" style="padding: 0.75rem 1rem;">
+                            <option value="Batch 1">Batch 1</option>
+                            <option value="Batch 2">Batch 2</option>
+                            <option value="Batch 3">Batch 3</option>
+                            <option value="Batch 4">Batch 4</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="form-group mb-0">
+                        <label for="editSection">Section</label>
+                        <input type="text" id="editSection">
+                    </div>
+                </div>
+                <div class="col-12 col-md-8">
+                    <div class="form-group mb-0">
+                        <label for="editGuardian">Guardian Name</label>
+                        <input type="text" id="editGuardian">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="editMobile">Guardian Mobile No</label>
+                        <input type="text" id="editMobile">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="editPlace">Place</label>
+                        <input type="text" id="editPlace">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="editCampus">Campus Name</label>
+                        <input type="text" id="editCampus">
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                    <div class="form-group mb-0">
+                        <label for="editStatus">Status</label>
+                        <select id="editStatus" class="form-select" style="padding: 0.75rem 1rem;">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group mb-0">
+                        <label for="editPassword">Login Password</label>
+                        <input type="text" id="editPassword" placeholder="Auto-generates from DOB">
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-block" style="margin-top: 1rem;" onclick="saveStudentChanges()">Save
+                Changes</button>
+        </div>
+    </div>
+
+    <!-- Download Report Modal -->
+    <div class="modal-overlay" id="downloadModalOverlay">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3>Custom Download</h3>
+                <button class="close-btn" onclick="closeDownloadModal()">&times;</button>
+            </div>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Select the fields you want to include in the
+                report:</p>
+
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem;">
+                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="col-name" checked> Student Name
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="col-reg" checked> Register Number
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="col-batch" checked> Batch
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="col-dob"> Date of Birth
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="col-guardian"> Guardian Name
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="col-mobile"> Guardian Number
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="col-mark"> Obtained Mark
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                    <input type="checkbox" id="col-result"> Result (Pass/Fail)
+                </label>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="generateCustomReport()">Download CSV Report</button>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+    <!-- Supabase SDK & Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
